@@ -2,39 +2,39 @@
   "upstreams": {
     "jakubkrehel-skills": {
       "repository": "https://github.com/jakubkrehel/skills",
-      "commit": "659cc4e5b6df90cfe1f306f5ae1c83fa549e075c",
-      "committedAt": "2026-11-08T19:26:26-05:00",
-      "syncedAt": "2026-11-09T07:19:18+00:00"
+      "commit": "f8457b0f6c786ae1342d20ecd85ef8e332d652a2",
+      "committedAt": "2026-12-12T17:30:22+01:00",
+      "syncedAt": "2026-12-14T01:10:08+00:00"
     },
     "impeccable": {
       "repository": "https://github.com/pbakaus/impeccable",
-      "commit": "613fbf88e0ef08709eaf238653285f430250c0ea",
-      "committedAt": "2026-11-09T03:33:45Z",
-      "syncedAt": "2026-11-09T07:19:20+00:00"
+      "commit": "8bffc9d223d0f884d443320bd5276353df083354",
+      "committedAt": "2026-12-13T15:39:59-08:00",
+      "syncedAt": "2026-12-14T01:10:10+00:00"
     },
     "vercel-agent-skills": {
       "repository": "https://github.com/vercel-labs/agent-skills",
-      "commit": "1a2c79d4e6c4a2283dc2c614b6538cbe1ed5ca62",
-      "committedAt": "2026-10-27T14:40:02-07:00",
-      "syncedAt": "2026-10-28T18:14:07+00:00"
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+      "committedAt": "2026-12-11T13:33:57+01:00",
+      "syncedAt": "2026-12-14T01:10:10+00:00"
     },
     "emilkowalski-skills": {
       "repository": "https://github.com/emilkowalski/skills",
-      "commit": "5206a950b715e0cabe7043ea0b2304332b91494e",
-      "committedAt": "2026-11-08T13:15:47+01:00",
-      "syncedAt": "2026-11-09T07:19:21+00:00"
+      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "committedAt": "2026-12-13T13:40:03+01:00",
+      "syncedAt": "2026-12-14T01:10:10+00:00"
     },
     "heydamir-unslop": {
       "repository": "https://github.com/heydamir/unslop",
-      "commit": "97daa3eb365670ea3f87ed85356cbfcee18105a5",
-      "committedAt": "2026-11-09T02:16:22+05:00",
-      "syncedAt": "2026-11-09T07:19:21+00:00"
+      "commit": "896748a3220f50b16070b065941d9abba9e9b4f3",
+      "committedAt": "2026-12-11T16:43:37+03:00",
+      "syncedAt": "2026-12-14T01:10:11+00:00"
     },
     "shadcn-ui": {
       "repository": "https://github.com/shadcn-ui/ui",
-      "commit": "dd41d19e2f80ff6891951f7ced74c2c9a650b065",
-      "committedAt": "2026-11-11T13:04:13+04:00",
-      "syncedAt": "2026-11-12T11:00:25+00:00"
+      "commit": "c666d3cf934de461faf5ebfb24717cf06ab3bbd5",
+      "committedAt": "2026-12-08T01:07:39+04:00",
+      "syncedAt": "2026-12-14T01:10:12+00:00"
     }
   }
 }
