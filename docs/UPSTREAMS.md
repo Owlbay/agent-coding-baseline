@@ -14,9 +14,9 @@
 - 作者：Jakub Krehel
 - 许可证：MIT（文件 `LICENSE`）
 - 安装范围：用户级，安装到 `~/.claude/skills/<name>/`
-- 锁定提交：[`659cc4e`](https://github.com/jakubkrehel/skills/commit/659cc4e5b6df90cfe1f306f5ae1c83fa549e075c)（`659cc4e5b6df90cfe1f306f5ae1c83fa549e075c`）
-- 上游提交时间：2026-11-08T19:26:26-05:00
-- 同步时间：2026-11-09T07:19:18+00:00
+- 锁定提交：[`f8457b0`](https://github.com/jakubkrehel/skills/commit/f8457b0f6c786ae1342d20ecd85ef8e332d652a2)（`f8457b0f6c786ae1342d20ecd85ef8e332d652a2`）
+- 上游提交时间：2026-12-12T17:30:22+01:00
+- 同步时间：2026-12-14T01:10:08+00:00
 
 | Skill | 分类 |
 | --- | --- |
@@ -48,9 +48,9 @@
 - 作者：Paul Bakaus
 - 许可证：Apache-2.0（文件 `LICENSE`）
 - 安装范围：项目级，安装到目标项目的 `.claude/`
-- 锁定提交：[`613fbf8`](https://github.com/pbakaus/impeccable/commit/613fbf88e0ef08709eaf238653285f430250c0ea)（`613fbf88e0ef08709eaf238653285f430250c0ea`）
-- 上游提交时间：2026-11-09T03:33:45Z
-- 同步时间：2026-11-09T07:19:20+00:00
+- 锁定提交：[`8bffc9d`](https://github.com/pbakaus/impeccable/commit/8bffc9d223d0f884d443320bd5276353df083354)（`8bffc9d223d0f884d443320bd5276353df083354`）
+- 上游提交时间：2026-12-13T15:39:59-08:00
+- 同步时间：2026-12-14T01:10:10+00:00
 
 | Skill | 分类 |
 | --- | --- |
@@ -68,9 +68,9 @@
 - 许可证：MIT（文件 `README.md`）
 - 许可证说明：上游无 LICENSE 文件，许可证声明在 README.md 的 License 小节
 - 安装范围：用户级，安装到 `~/.claude/skills/<name>/`
-- 锁定提交：[`1a2c79d`](https://github.com/vercel-labs/agent-skills/commit/1a2c79d4e6c4a2283dc2c614b6538cbe1ed5ca62)（`1a2c79d4e6c4a2283dc2c614b6538cbe1ed5ca62`）
-- 上游提交时间：2026-10-27T14:40:02-07:00
-- 同步时间：2026-10-28T18:14:07+00:00
+- 锁定提交：[`18e8440`](https://github.com/vercel-labs/agent-skills/commit/18e8440f8e9eebe072fe1617bf19af957e942a97)（`18e8440f8e9eebe072fe1617bf19af957e942a97`）
+- 上游提交时间：2026-12-11T13:33:57+01:00
+- 同步时间：2026-12-14T01:10:10+00:00
 
 | Skill | 分类 |
 | --- | --- |
@@ -87,9 +87,9 @@
 - 作者：Emil Kowalski
 - 许可证：MIT（文件 `LICENSE`）
 - 安装范围：用户级，安装到 `~/.claude/skills/<name>/`
-- 锁定提交：[`5206a95`](https://github.com/emilkowalski/skills/commit/5206a950b715e0cabe7043ea0b2304332b91494e)（`5206a950b715e0cabe7043ea0b2304332b91494e`）
-- 上游提交时间：2026-11-08T13:15:47+01:00
-- 同步时间：2026-11-09T07:19:21+00:00
+- 锁定提交：[`8660ace`](https://github.com/emilkowalski/skills/commit/8660acef2380863cd8a6f40febd208e4f396d0d2)（`8660acef2380863cd8a6f40febd208e4f396d0d2`）
+- 上游提交时间：2026-12-13T13:40:03+01:00
+- 同步时间：2026-12-14T01:10:10+00:00
 
 | Skill | 分类 |
 | --- | --- |
@@ -125,9 +125,9 @@
 - 许可证：CC BY 4.0（文件 `LICENSE`）
 - 许可证说明：CC BY 4.0 要求署名 Damir Sokolovsky（@heydamir），并链接回 https://github.com/heydamir/unslop。
 - 安装范围：用户级，安装到 `~/.claude/skills/<name>/`
-- 锁定提交：[`97daa3e`](https://github.com/heydamir/unslop/commit/97daa3eb365670ea3f87ed85356cbfcee18105a5)（`97daa3eb365670ea3f87ed85356cbfcee18105a5`）
-- 上游提交时间：2026-11-09T02:16:22+05:00
-- 同步时间：2026-11-09T07:19:21+00:00
+- 锁定提交：[`896748a`](https://github.com/heydamir/unslop/commit/896748a3220f50b16070b065941d9abba9e9b4f3)（`896748a3220f50b16070b065941d9abba9e9b4f3`）
+- 上游提交时间：2026-12-11T16:43:37+03:00
+- 同步时间：2026-12-14T01:10:11+00:00
 
 | Skill | 分类 |
 | --- | --- |
@@ -147,9 +147,9 @@
 - 作者：shadcn
 - 许可证：MIT（文件 `LICENSE.md`）
 - 安装范围：用户级，安装到 `~/.claude/skills/<name>/`
-- 锁定提交：[`dd41d19`](https://github.com/shadcn-ui/ui/commit/dd41d19e2f80ff6891951f7ced74c2c9a650b065)（`dd41d19e2f80ff6891951f7ced74c2c9a650b065`）
-- 上游提交时间：2026-11-11T13:04:13+04:00
-- 同步时间：2026-11-12T11:00:25+00:00
+- 锁定提交：[`c666d3c`](https://github.com/shadcn-ui/ui/commit/c666d3cf934de461faf5ebfb24717cf06ab3bbd5)（`c666d3cf934de461faf5ebfb24717cf06ab3bbd5`）
+- 上游提交时间：2026-12-08T01:07:39+04:00
+- 同步时间：2026-12-14T01:10:12+00:00
 
 | Skill | 分类 |
 | --- | --- |
