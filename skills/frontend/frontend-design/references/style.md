@@ -6,7 +6,7 @@
 
 先看产品是什么，再选。取值以原文为准，这里只写区别；读不到原文时，按下面的特征和“写法”自己定值。
 
-| | [Quiet](https://github.com/Owlbay/agent-coding-baseline/blob/main/project/docs/design/quiet.md) | [Terminal](https://github.com/Owlbay/agent-coding-baseline/blob/main/project/docs/design/terminal.md) | [澜流](https://github.com/Owlbay/lanflow/blob/main/DESIGN.md) |
+| | [Quiet](https://github.com/Owlbay/agent-kit/blob/main/project/docs/design/quiet.md) | [Terminal](https://github.com/Owlbay/agent-kit/blob/main/project/docs/design/terminal.md) | [澜流](https://github.com/Owlbay/lanflow/blob/main/DESIGN.md) |
 |---|---|---|---|
 | 适合 | 数据多、筛选对比多的网页 | 个人站、作品集、索引 | 桌面、平板、手机都要用的工具 |
 | 层次 | 细线分结构，投影分层 | 只靠线，直角、无阴影 | 灰底白卡，不描边，很轻的阴影 |

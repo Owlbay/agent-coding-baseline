@@ -23,16 +23,25 @@ scripts/check.sh
 scripts/check.sh skills/quality/verify
 ```
 
+四个界面 Skill 的分工，写 `description` 时不要抢：
+
+| 情况 | 归谁 |
+| --- | --- |
+| 只看不改 | `ui-review` |
+| 动效的加、改、删、查 | `ui-motion` |
+| 要几个方案来选，或压测组件 | `ui-lab` |
+| 其余的做、改、还原界面 | `frontend-design` |
+
 ## 装到本机
 
-仓库是原文，不要直接改 `~/.claude/skills` 里装出来的副本。改完重新安装并核对：
+仓库是原文，不要直接改本机装出来的副本。改动合并后，在 `main` 上重新安装并核对；不用全局约定就去掉 `--conventions`：
 
 ```bash
-scripts/install-skills.py
-scripts/install-skills.py --check
+scripts/install-skills.py --conventions
+scripts/install-skills.py --conventions --check
 ```
 
-本机被覆盖的旧内容在 `~/.skill-backup-<时间>/`。改过 `conventions/AGENTS.md` 时，按 [README](../README.md) 的命令手动复制。
+本机被覆盖的旧内容在 `~/.skill-backup-<时间>/`。
 
 ## 署名
 

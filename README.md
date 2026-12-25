@@ -1,4 +1,4 @@
-# agent-coding-baseline
+# agent-kit
 
 一套少而好用的 Skill（15 个）、`run` 用的子代理、通用工作约定和新项目模板。克隆后运行一条命令，Claude Code、Codex、agy 就能用同一份内容。
 
@@ -7,14 +7,14 @@
 需要 Git、bash、Python 3。
 
 ```bash
-git clone https://github.com/Owlbay/agent-coding-baseline.git
-cd agent-coding-baseline
+git clone https://github.com/Owlbay/agent-kit.git
+cd agent-kit
 scripts/install-skills.py
 ```
 
 - 装到 `~/.claude/skills/`；本机有 `~/.codex`、`~/.gemini` 时，再为 Codex 和 agy 建软链接。装 `run` 时一并装 `~/.claude/agents/builder.md`。
 - 同名但内容不同的旧文件会先移到 `~/.skill-backup-<时间>/`。
-- 仓库是原文：改仓库里的文件，再运行一次安装。
+- 仓库是原文，本机的是副本：要改就改仓库，再装一次。
 
 ```bash
 scripts/install-skills.py frontend commit   # 只装某个组或某个 Skill
@@ -23,12 +23,19 @@ scripts/install-skills.py --check           # 核对本机与仓库是否一致
 scripts/install-skills.py --list            # 列出全部
 ```
 
-工作流命令里说的「全局约定」是 [conventions/AGENTS.md](conventions/AGENTS.md)。它很个人化，脚本不装；看过内容、需要时手动复制，用哪个工具复制哪一行（目标已存在时会先问）：
+工作流命令里说的「全局约定」是 [conventions/AGENTS.md](conventions/AGENTS.md)。它很个人化，默认不装；看过内容、需要时加 `--conventions`：
 
 ```bash
-mkdir -p ~/.claude && cp -i conventions/AGENTS.md ~/.claude/CLAUDE.md   # Claude Code
-mkdir -p ~/.codex && cp -i conventions/AGENTS.md ~/.codex/AGENTS.md     # Codex
-mkdir -p ~/.gemini && cp -i conventions/AGENTS.md ~/.gemini/GEMINI.md   # agy
+scripts/install-skills.py --conventions
+```
+
+它装到 `~/.claude/CLAUDE.md`，Codex 的 `~/.codex/AGENTS.md` 和 agy 的 `~/.gemini/GEMINI.md` 链接到这一份。原有的约定同样先移到备份目录。
+
+更新时拉取最新内容再装一次：
+
+```bash
+git pull --ff-only
+scripts/install-skills.py
 ```
 
 ## 什么时候用哪个

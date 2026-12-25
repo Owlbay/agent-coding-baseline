@@ -4,7 +4,7 @@
 
 本文件由 Claude Code（`~/.claude/CLAUDE.md`）、Codex（`~/.codex/AGENTS.md`）、agy（`~/.gemini/GEMINI.md`）共用，只写三边通用的偏好。与项目的 CLAUDE.md / AGENTS.md / CONTRIBUTING 冲突时以项目为准，但「必须说中文」和「草稿与审批」不被项目规则放宽。
 
-命令（commit、issue、pr、issue-to-pr、spec、run、verify、principles、optimize、maintain）的细节原文在仓库 `Owlbay/agent-coding-baseline` 的 `skills/<组>/<命令名>/SKILL.md`，这里不复述；该仓库的 `scripts/install-skills.py` 把它们复制到 `~/.claude/skills/<命令名>/`，Codex、agy 那边是指向它的目录软链接，只改该仓库里的原文、不要改装出来的副本。Claude Code 用 `/issue`、Codex 用 `$issue` 调用，`$ARGUMENTS` 指调用时附带的文字。改完在该仓库里重新运行 `scripts/install-skills.py`，再用 `scripts/install-skills.py --check` 核对。
+命令（commit、issue、pr、issue-to-pr、spec、run、verify、principles、optimize、maintain）的细节写在 `~/.claude/skills/<命令名>/SKILL.md`，这里不复述。本文件和这些命令的原文都在仓库 `Owlbay/agent-kit`（`conventions/AGENTS.md`、`skills/<组>/<命令名>/`），本机的是装出来的副本，Codex、agy 那边是指向副本的软链接：只改仓库里的原文，不改副本。Claude Code 用 `/issue`、Codex 用 `$issue` 调用，`$ARGUMENTS` 指调用时附带的文字。改动合并后，在该仓库的 `main` 上运行 `scripts/install-skills.py --conventions` 重新安装，再加 `--check` 核对。
 
 ## 改代码前先开分支
 
