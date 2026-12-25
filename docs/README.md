@@ -43,6 +43,10 @@ scripts/install-skills.py --conventions --check
 
 本机被覆盖的旧内容在 `~/.skill-backup-<时间>/`。
 
+## 发布版本
+
+在 `main` 上打 `v主.次.修订` 标签并建 GitHub Release。删除或改名 Skill 升主版本，新增升次版本，其余升修订号。
+
 ## 署名
 
 改写第三方内容的 Skill：

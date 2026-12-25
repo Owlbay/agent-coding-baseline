@@ -12,6 +12,8 @@ cd agent-kit
 scripts/install-skills.py
 ```
 
+不用 Git 时，在 [Releases](https://github.com/Owlbay/agent-kit/releases) 下载源码压缩包，解压后在里面运行同一条安装命令。
+
 - 装到 `~/.claude/skills/`；本机有 `~/.codex`、`~/.gemini` 时，再为 Codex 和 agy 建软链接。装 `run` 时一并装 `~/.claude/agents/builder.md`。
 - 同名但内容不同的旧文件会先移到 `~/.skill-backup-<时间>/`。
 - 仓库是原文，本机的是副本：要改就改仓库，再装一次。
@@ -89,6 +91,8 @@ scripts/new-project.sh ~/Projects/my-app
 
 选一套，删掉另一套，步骤见 [visual.md](project/docs/design/visual.md)。间距共用 [spacing.md](project/docs/design/spacing.md)；模板里的 `check-design.mjs`（需要 Node.js）拦截写死的数值。
 
-## 其他
+## 许可证
 
-维护方法见 [docs/README.md](docs/README.md)。部分 Skill 改写自第三方内容，作者和许可证见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+自己写的部分用 [MIT](LICENSE)。部分 Skill 改写自第三方内容，仍按各自的许可证，作者和来源见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+
+维护方法见 [docs/README.md](docs/README.md)。
