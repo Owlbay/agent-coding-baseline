@@ -1,0 +1,5 @@
+{
+  "shape": "single",
+  "source": ["agents", "conventions", "project", "skills"],
+  "exceptions": []
+}
