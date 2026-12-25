@@ -42,13 +42,17 @@
       "summary": "具体编程语言的写法和工程约束"
     }
   ],
+  "$ownComment": "自己写的 skill，原文就在 skills/<name>/，直接改，不经 sync-upstream.py。都装到用户级。",
+  "own": [
+    { "name": "frontend-design", "category": "interface-design" }
+  ],
   "$setsComment": "常用组合，供 scripts/install-skills.py user 按需安装。default 为 true 的是不带参数时安装的那一组。只能放 scope=user 的 skill。",
   "sets": [
     {
       "id": "core",
-      "title": "界面检查与打磨",
+      "title": "界面设计与检查",
       "default": true,
-      "skills": ["better-interface", "interface-review", "better-accessibility", "better-layout", "better-writing", "better-typography", "better-colors", "better-ui"]
+      "skills": ["frontend-design", "better-interface", "interface-review", "better-accessibility", "better-layout", "better-writing", "better-typography", "better-colors", "better-ui"]
     },
     {
       "id": "motion",

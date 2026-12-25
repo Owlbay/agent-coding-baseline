@@ -23,8 +23,9 @@
 ## 维护
 
 - 提交前跑 `scripts/check.sh`。
+- 自己写的 skill 放 `skills/<name>/`，在 `skills.json` 的 `own` 登记，更新 `SKILLS.md`。改完重新运行安装命令才生效。
 - `vendor/` 只由 `scripts/sync-upstream.py` 写入，`--check` 只看有没有更新。
-- 新增 skill：在 `skills.json` 写明分类和路径，同步后跑 `scripts/render-upstreams.py`，再更新 `SKILLS.md` 和根目录的 `THIRD_PARTY_NOTICES.md`。不收录的路径写进该上游的 `excluded`。
+- 新增第三方 skill：在 `skills.json` 写明分类和路径，同步后跑 `scripts/render-upstreams.py`，再更新 `SKILLS.md` 和根目录的 `THIRD_PARTY_NOTICES.md`。不收录的路径写进该上游的 `excluded`。
 - 常用组合在 `skills.json` 的 `sets` 里改，同时更新根目录 README 的表。
 - 每周一 01:00 UTC，`.github/workflows/upstream-update.yml` 有变化时开或更新 `upstream-sync` 上的同一个 PR，新 skill 只在 PR 里提示。
 - 个人偏好和命令不放本仓库；`project/` 只放能随项目共享的约定。项目里的 `.claude/skills/`、`.claude/agents/` 不入库，需要时重装。
