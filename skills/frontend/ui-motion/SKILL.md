@@ -44,7 +44,7 @@ description: 界面动效的添加、修改、删减和检查。用户要给组�
 | 固定的循环，页面忙时也不能停 | CSS `animation` |
 | 起止值要由 JS 算 | `element.animate()` |
 | 拖动、松手后的惯性 | 弹簧，见 [gesture.md](references/gesture.md) |
-| 缩略图变大图、列表重排 | 项目已有的动效库；没有就淡入淡出或直接切换 |
+| 缩略图变大图、列表重排 | 项目已有的动效库；没有就淡入淡出或直接切换。只是从列表里删掉一项时，不必有动效库，用 [recipes.md](references/recipes.md) 的写法 |
 
 - 只动 `transform` 和 `opacity`，逐个写出属性名，不写 `transition: all`。例外：揭开内容用 `clip-path`，折叠面板用高度。
 - 从 `scale(0.95–0.98)` 加透明开始，不从 `scale(0)` 开始。菜单、气泡从触发它的位置展开；对话框从自身中心展开。
