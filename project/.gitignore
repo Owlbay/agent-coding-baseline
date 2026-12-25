@@ -18,7 +18,7 @@ coverage/
 .vscode/*
 !.vscode/extensions.json
 
-# Agent 本地状态（skill 按 skills.json 重装，不入库）
+# Agent 本地状态，不入库
 .claude/skills/
 .claude/agents/
 .claude/worktrees/

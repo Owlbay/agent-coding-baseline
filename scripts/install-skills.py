@@ -5,9 +5,11 @@
   scripts/install-skills.py [组或 Skill 名称 ...] [--dry-run]   安装，不写名称时装全部
   scripts/install-skills.py --check [组或 Skill 名称 ...]       只比对，不写任何文件；有问题时退出码为 1
   scripts/install-skills.py --list                              列出全部 Skill
+  以上安装和 --check 都可以加 --conventions，一并处理全局约定
 
 内容复制到 ~/.claude/skills/<名称>。有 ~/.codex、~/.gemini 时，再建指向它的目录软链接。
 装 run 时一并装 ~/.claude/agents/builder.md。
+全局约定很个人化，加了 --conventions 才装：复制到 ~/.claude/CLAUDE.md，再为 Codex、agy 建软链接。
 目标已存在且内容不同时，先移到 ~/.skill-backup-<时间>/，不直接删除。
 """
 import argparse
@@ -24,6 +26,12 @@ CLAUDE_SKILLS = HOME / ".claude" / "skills"
 LINK_DIRS = {
     HOME / ".codex": HOME / ".codex" / "skills",
     HOME / ".gemini": HOME / ".gemini" / "config" / "skills",
+}
+CLAUDE_CONVENTIONS = HOME / ".claude" / "CLAUDE.md"
+# 工具目录 → 它读取全局约定的位置
+CONVENTION_LINKS = {
+    HOME / ".codex": HOME / ".codex" / "AGENTS.md",
+    HOME / ".gemini": HOME / ".gemini" / "GEMINI.md",
 }
 IGNORED = ".DS_Store"
 
@@ -88,6 +96,14 @@ def plan(chosen):
             sys.exit(f"run 需要的子代理不存在: {builder}")
         steps.append(("copy", builder, HOME / ".claude" / "agents" / "builder.md"))
     return steps
+
+
+def plan_conventions():
+    source = ROOT / "conventions" / "AGENTS.md"
+    if not source.is_file():
+        sys.exit(f"全局约定不存在: {source}")
+    links = [("link", CLAUDE_CONVENTIONS, target) for tool, target in CONVENTION_LINKS.items() if tool.is_dir()]
+    return [("copy", source, CLAUDE_CONVENTIONS), *links]
 
 
 def files_in(directory):
@@ -158,19 +174,14 @@ def install(steps, dry_run):
         print(f"{prefix}移走 {moved} 项，在 {backup}")
 
 
-def check(steps):
+def check(steps, with_conventions):
     bad = [(reason, target) for step in steps for reason, target in [(problem(*step), step[2])] if reason]
     for reason, target in bad:
         print(f"{reason}: {target}")
 
     # 以下只提示，不影响退出码
-    agents = ROOT / "conventions" / "AGENTS.md"
-    local = HOME / ".codex" / "AGENTS.md"
-    if agents.is_file() and (HOME / ".codex").is_dir():
-        if not local.is_file():
-            print(f"提示: 没有 {local}，全局约定需要手动复制")
-        elif local.read_bytes() != agents.read_bytes():
-            print(f"提示: {local} 与仓库的 conventions/AGENTS.md 不同")
+    if not with_conventions and any(problem(*step) for step in plan_conventions()):
+        print("提示: 本机的全局约定与仓库不一致，加 --conventions 查看")
     for directory in [CLAUDE_SKILLS, *LINK_DIRS.values()]:
         for name in OLD_SKILLS:
             if os.path.lexists(directory / name):
@@ -190,18 +201,21 @@ def main():
     mode.add_argument("--dry-run", action="store_true", help="只显示将做什么")
     mode.add_argument("--check", action="store_true", help="只比对本机与仓库")
     mode.add_argument("--list", action="store_true", help="列出全部 Skill")
+    parser.add_argument("--conventions", action="store_true", help="一并处理全局约定")
     args = parser.parse_intermixed_args()
 
     groups = discover()
     if args.list:
-        if args.names:
-            parser.error("--list 不接受名称")
+        if args.names or args.conventions:
+            parser.error("--list 不接受名称和 --conventions")
         for group, skills in groups.items():
             print(f"{group}: {'  '.join(skills)}")
         return 0
     steps = plan(select(groups, args.names))
+    if args.conventions:
+        steps += plan_conventions()
     if args.check:
-        return check(steps)
+        return check(steps, args.conventions)
     install(steps, args.dry_run)
     return 0
 

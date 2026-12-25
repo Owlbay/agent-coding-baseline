@@ -1,12 +1,7 @@
-# Line endings are part of the build here, not a preference.
-#
-# The Windows runner checks out with `core.autocrlf=true` unless told
-# otherwise, and `prettier --check` compares bytes, so a CRLF working copy
-# fails it. Normalising to LF in the repository and on checkout keeps the
-# three platforms byte-identical.
+# 仓库和检出都用 LF，各平台逐字节一致。
 * text=auto eol=lf
 
-# Binary assets are never text, whatever the heuristic decides.
+# 二进制文件不做换行转换。
 *.png binary
 *.webp binary
 *.jpg binary
