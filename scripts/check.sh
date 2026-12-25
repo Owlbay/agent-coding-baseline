@@ -98,6 +98,22 @@ for up in manifest["upstreams"]:
         if Path(path).name in names:
             bad.append(f"{uid}: excluded {path} 与已收录 skill 重复")
 
+user_skills = {i["name"] for up in manifest["upstreams"] if up.get("scope") == "user" for i in up.get("skills", []) if isinstance(i, dict) and i.get("name")}
+set_ids = [s.get("id", "") for s in manifest.get("sets", [])]
+if len(set_ids) != len(set(set_ids)):
+    bad.append("sets 的 id 重复")
+if sum(bool(s.get("default")) for s in manifest.get("sets", [])) != 1:
+    bad.append("sets 要有且只有一个 default")
+for s in manifest.get("sets", []):
+    sid = s.get("id", "")
+    if not slug.match(sid) or sid in seen:
+        bad.append(f"sets 的 id 不合法或与 skill 重名: {sid!r}")
+    if not s.get("title") or not s.get("skills"):
+        bad.append(f"sets.{sid} 缺少 title 或 skills")
+    for name in s.get("skills", []):
+        if name not in user_skills:
+            bad.append(f"sets.{sid}: {name} 不是用户级 skill")
+
 for ref in manifest.get("references", []):
     for key in ("name", "repository", "author", "license", "doc", "summary"):
         if not ref.get(key):

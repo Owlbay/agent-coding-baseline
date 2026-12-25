@@ -42,6 +42,25 @@
       "summary": "具体编程语言的写法和工程约束"
     }
   ],
+  "$setsComment": "常用组合，供 scripts/install-skills.py user 按需安装。default 为 true 的是不带参数时安装的那一组。只能放 scope=user 的 skill。",
+  "sets": [
+    {
+      "id": "core",
+      "title": "界面检查与打磨",
+      "default": true,
+      "skills": ["better-interface", "interface-review", "better-accessibility", "better-layout", "better-writing", "better-typography", "better-colors", "better-ui"]
+    },
+    {
+      "id": "motion",
+      "title": "动效",
+      "skills": ["animate", "animation-performance", "remove-animations", "review-animations"]
+    },
+    {
+      "id": "redesign",
+      "title": "改版与多方案",
+      "skills": ["unslop", "variant", "prototype"]
+    }
+  ],
   "upstreams": [
     {
       "id": "jakubkrehel-skills",
