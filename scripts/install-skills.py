@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""把 vendor/ 中的 skill、agent 安装到目标位置。分类只存在于仓库里，安装路径是扁平的。
+"""把 skills/ 和 vendor/ 中的 skill、agent 安装到目标位置。分类只存在于仓库里，安装路径是扁平的。
 
 用法:
   scripts/install-skills.py project <项目目录>   安装 scope=project 的上游（impeccable）：
@@ -60,6 +60,12 @@ def install(up, base: Path, dry: bool, only=None):
                 shutil.copy2(f, base / "agents" / f.name)
 
 
+def install_own(base: Path, dry: bool, only=None):
+    for skill in MANIFEST.get("own", []):
+        if only is None or skill["name"] in only:
+            copy_dir(ROOT / "skills" / skill["name"], base / "skills" / skill["name"], dry)
+
+
 def merge_hooks(up, claude_dir: Path):
     seen = set()
     for skill in skills_of(up):
@@ -95,6 +101,7 @@ def select(names, everything: bool):
         return None
     names = names or [s["id"] for s in sets.values() if s.get("default")]
     available = {s["name"] for up in MANIFEST["upstreams"] if up["scope"] == "user" for s in skills_of(up)}
+    available |= {s["name"] for s in MANIFEST.get("own", [])}
     chosen = set()
     for name in names:
         if name in sets:
@@ -112,6 +119,8 @@ def show_list():
         print(f"  {s['id']}（{s['title']}{'，默认' if s.get('default') else ''}）: {', '.join(s['skills'])}")
     for scope, title in (("user", "用户级 skill"), ("project", "项目级 skill（用 project 安装）")):
         print(f"{title}：")
+        if scope == "user":
+            print(f"  自己写的: {', '.join(s['name'] for s in MANIFEST.get('own', []))}")
         for up in MANIFEST["upstreams"]:
             if up["scope"] == scope:
                 print(f"  {up['id']}: {', '.join(s['name'] for s in skills_of(up))}")
@@ -136,6 +145,7 @@ def main():
             sys.exit(__doc__)
         only = select([a for a in args[1:] if not a.startswith("-")], "--all" in flags)
         base = Path.home() / ".claude"
+        install_own(base, dry, only)
     for up in MANIFEST["upstreams"]:
         if up["scope"] != scope:
             continue

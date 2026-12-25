@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 基准仓库自检：脚本语法、JSON 合法性、vendor/ 与清单一致。
+# 基准仓库自检：脚本语法、JSON 合法性、skills/、vendor/ 与清单一致。
 set -euo pipefail
 export PYTHONDONTWRITEBYTECODE=1
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -98,7 +98,31 @@ for up in manifest["upstreams"]:
         if Path(path).name in names:
             bad.append(f"{uid}: excluded {path} 与已收录 skill 重复")
 
-user_skills = {i["name"] for up in manifest["upstreams"] if up.get("scope") == "user" for i in up.get("skills", []) if isinstance(i, dict) and i.get("name")}
+own = []
+for item in manifest.get("own", []):
+    if not isinstance(item, dict) or not item.get("name") or item.get("category") not in known_set:
+        bad.append(f"own 项需要 name 和已登记的 category: {item}")
+        continue
+    name = item["name"]
+    if name in seen:
+        bad.append(f"skill 名称冲突: {name}（{seen[name]} 与 own）")
+    seen[name] = "own"
+    own.append(name)
+    root = Path("skills") / name
+    entry = root / "SKILL.md"
+    front = re.match(r"---\n(.*?)\n---\n", entry.read_text(encoding="utf-8"), re.S) if entry.is_file() else None
+    if not front or not re.search(rf"^name: {re.escape(name)}$", front[1], re.M) or not re.search(r"^description: \S", front[1], re.M):
+        bad.append(f"skills/{name}/SKILL.md 缺失，或开头的 name、description 不对")
+    for doc in root.rglob("*.md"):
+        for link in re.findall(r"\]\((?!https?:|#)([^)#\s]+)", doc.read_text(encoding="utf-8")):
+            target = (doc.parent / link).resolve()
+            if not target.exists() or root.resolve() not in target.parents:
+                bad.append(f"{doc}: 链接 {link} 不存在，或指到 skill 目录外（安装后会断）")
+found_own = sorted(p.name for p in Path("skills").iterdir() if p.is_dir()) if Path("skills").is_dir() else []
+if found_own != sorted(own):
+    bad.append("skills/ 与清单 own 不一致")
+
+user_skills = set(own) | {i["name"] for up in manifest["upstreams"] if up.get("scope") == "user" for i in up.get("skills", []) if isinstance(i, dict) and i.get("name")}
 set_ids = [s.get("id", "") for s in manifest.get("sets", [])]
 if len(set_ids) != len(set(set_ids)):
     bad.append("sets 的 id 重复")

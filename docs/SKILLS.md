@@ -8,6 +8,7 @@
 
 | Skill | 来源 | 用途 | 安装 |
 | --- | --- | --- | --- |
+| frontend-design | [本仓库](../skills/frontend-design/SKILL.md) | 做、改、审界面的总规则：先定范围，再管文字、主次、状态、反悔和验证 | `user` |
 | better-colors | [jakubkrehel/skills](https://github.com/jakubkrehel/skills) | 生成调色板、命名语义 token、换算色值并检查对比度 | `user` |
 | better-layout | [jakubkrehel/skills](https://github.com/jakubkrehel/skills) | 处理分组、对齐、阅读顺序和响应式结构 | `user` |
 | better-typography | [jakubkrehel/skills](https://github.com/jakubkrehel/skills) | 处理字级、字距、字体特性、换行和标点 | `user` |
