@@ -23,5 +23,4 @@ coverage/
 .claude/agents/
 .claude/worktrees/
 .claude/settings.local.json
-.impeccable/review/
 .playwright-cli/
