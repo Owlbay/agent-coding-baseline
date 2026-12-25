@@ -1,6 +1,6 @@
 # agent-kit
 
-一套少而好用的 Skill（15 个）、`run` 用的子代理、通用工作约定和新项目模板。克隆后运行一条命令，Claude Code、Codex、agy 就能用同一份内容。
+一套少而好用的 Skill（16 个）、`run` 用的子代理、通用工作约定和新项目模板。克隆后运行一条命令，Claude Code、Codex、agy 就能用同一份内容。
 
 ## 安装
 
@@ -51,6 +51,7 @@ Claude Code 用 `/名称` 调用，Codex 用 `$名称`。
 | | [ui-review](skills/frontend/ui-review/SKILL.md) | 审查整个界面或一次改动，只看不改 |
 | | [ui-lab](skills/frontend/ui-lab/SKILL.md) | 在临时页面上压测组件，或做几个方案来选 |
 | `planning` 规划 | [principles](skills/planning/principles/SKILL.md) | 建立或核对项目的产品、设计、威胁模型文档 |
+| | [repo-layout](skills/planning/repo-layout/SKILL.md) | 新建仓库定目录结构，或检查、整理已有仓库 |
 | | [spec](skills/planning/spec/SKILL.md) | 动手前把需求写成 spec 和任务卡 |
 | | [run](skills/planning/run/SKILL.md) | spec 定稿后，按任务卡派发、审查、提交 |
 | `delivery` 交付 | [commit](skills/delivery/commit/SKILL.md) | 提交改动 |
