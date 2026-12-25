@@ -137,6 +137,13 @@ def try_install(skills, args):
             return
         missing = [str(d / s.name) for d in places for s in skills if not (d / s.name / "SKILL.md").is_file()]
         expect(not missing, f"读不到 {'、'.join(missing)}", result)
+        if "--conventions" in args:
+            want = (ROOT / "conventions" / "AGENTS.md").read_bytes()
+            wrong = [f for f in (".claude/CLAUDE.md", ".codex/AGENTS.md", ".gemini/GEMINI.md")
+                     if not (home / f).is_file() or (home / f).read_bytes() != want]
+            expect(not wrong, f"全局约定没装好 {'、'.join(wrong)}", result)
+        else:
+            expect(not (home / ".claude/CLAUDE.md").exists(), "没加 --conventions 时不应装全局约定", result)
 
         # .DS_Store 不算差异；重复安装不改任何东西
         (places[0] / skills[0].name / ".DS_Store").write_bytes(b"x")
@@ -180,7 +187,7 @@ check_names(skills, only)
 for root in targets:
     check_skill(root)
 if not bad:  # 内容有问题时先修内容，试装的报错只会重复
-    try_install(targets, [only.name] if only else [])
+    try_install(targets, [only.name] if only else ["--conventions"])
 
 print("\n".join(bad), end="\n" if bad else "")
 sys.exit(1 if bad else 0)
