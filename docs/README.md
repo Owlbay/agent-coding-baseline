@@ -32,6 +32,16 @@ scripts/check.sh skills/quality/verify
 | 要几个方案来选，或压测组件 | `ui-lab` |
 | 其余的做、改、还原界面 | `frontend-design` |
 
+## 目录检查
+
+本仓库和新项目共用一份脚本，原文只在 `skills/planning/repo-layout/scripts/check-layout.py`；`new-project.sh` 复制给新项目，不在 `project/` 里另存副本。本仓库的源码目录和例外登记在根目录 `.repo-layout.json`，`scripts/check.sh` 会一并检查。单独运行：
+
+```bash
+python3 skills/planning/repo-layout/scripts/check-layout.py
+```
+
+改了检查规则时，同步改该 Skill 的 `references/layout.md` 和 `scripts/check.sh` 里的用例。
+
 ## 装到本机
 
 仓库是原文，不要直接改本机装出来的副本。改动合并后，在 `main` 上重新安装并核对；不用全局约定就去掉 `--conventions`：

@@ -1,25 +1,14 @@
 # 检查、搬移与清理
 
-## 取数
+## 检查
 
-在仓库根目录用 bash 运行，都是只读的：
+根目录条目、目录文件数、超长源码、误入库的产物和凭据、已完成 spec 的过程文件，都由 `scripts/check-layout.py` 报出（用法见 `SKILL.md`），不另外取数。
 
-```bash
-# 根目录条目
-git ls-tree --name-only HEAD
-# 直接放了超过 40 个源码文件的目录
-git ls-files | grep -E '\.(go|swift|tsx?|jsx?|vue|py|rs|java|kt)$' |
-  awk '{ if (!sub(/\/[^\/]*$/, "")) $0 = "."; n[$0]++ } END { for (d in n) if (n[d] > 40) print n[d], d }' | sort -rn
-# 超过 800 行的源码文件
-git ls-files -z | grep -zE '\.(go|swift|tsx?|jsx?|vue|py|rs|java|kt)$' |
-  xargs -0 wc -l | awk '$1 > 800 && $2 != "total"' | sort -rn
-# 可能误入库的产物和凭据（只看文件名）
-git ls-files | grep -E '(^|/)(build|dist|node_modules|coverage)/|(^|/)\.env($|\.)|\.(pem|p12|key)$' | grep -v '\.env\.example$'
-# specs 里的过程文件
-git ls-files specs | awk -F/ 'NF > 3 { n[$2 "/" $3]++ } END { for (d in n) print n[d], d }' | sort -rn
-```
+脚本看不到的自己查：
 
-工作区里没跟踪的根目录条目另用 `git status --short` 看，不擅自处理。依赖方向用语言自带的工具查，如 `go list -deps`；没有工具的抽查 import，并写明是抽查。
+- 工作区里没跟踪的根目录条目用 `git status --short` 看，不擅自处理。
+- 脚本只对状态为「已完成」的 spec 提醒；做完了但状态没改的，对照代码判断。
+- 依赖方向用语言自带的工具查，如 `go list -deps`；没有工具的抽查 import，并写明是抽查。
 
 ## 搬移
 
@@ -29,7 +18,7 @@ git ls-files specs | awk -F/ 'NF > 3 { n[$2 "/" $3]++ } END { for (d in n) print
 4. 用 `git mv`，同一提交里改好引用。除路径外不改内容。
 5. 每批都重跑检查，再搜一次旧路径，应没有残留。构建方式受影响的要真的构建一次。
 6. 对外有链接的文档（发布页、网站、其他仓库）搬走会断链，先列出来问我。
-7. 暂时搬不动的写进「目录例外」。
+7. 暂时搬不动的登记到 `.repo-layout.json` 的 `exceptions` 并写理由；搬动源码目录的同步改 `source`。想先拦住新增问题、以后再搬的旧仓库，我同意后只提交这份登记文件。
 
 删除文件不算搬移：确认能重新生成、或 Git 历史里有，再单独列出来等我同意。
 

@@ -78,10 +78,22 @@ flowchart LR
 ## 新建项目
 
 ```bash
-scripts/new-project.sh ~/Projects/my-app
+scripts/new-project.sh ~/Projects/my-app                  # 默认单项目
+scripts/new-project.sh ~/Projects/my-app --shape multi    # 多子项目：二选一
 ```
 
-把 [project/](project/) 里的模板拷过去，已有的文件不覆盖。然后填写 `AGENTS.md` 里的占位。
+把 [project/](project/) 里的模板拷过去，再写入登记文件 `.repo-layout.json` 和目录检查脚本 `scripts/check-layout.py`，已有的文件不覆盖。然后填写 `AGENTS.md` 和 `README.md` 里的占位。
+
+目录检查只看 Git 已跟踪或已暂存的文件：
+
+```bash
+cd ~/Projects/my-app
+git init
+git add -A
+make check
+```
+
+生成的 GitHub Actions 工作流运行同一条 `make check`。加了源码目录要登记到 `.repo-layout.json` 的 `source`。已有的仓库用 [repo-layout](skills/planning/repo-layout/SKILL.md) 检查和整理。
 
 ## 选界面规范
 

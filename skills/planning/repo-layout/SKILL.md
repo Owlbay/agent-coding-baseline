@@ -19,7 +19,7 @@ argument-hint: "[目录] [--init | --check | --tidy | --worktrees]"
 
 - [references/layout.md](references/layout.md)：根目录、文档、specs、命令。每次都读。
 - [references/source.md](references/source.md)：源码怎么分、何时拆。`--init` 和检查源码时读。
-- [references/tidy.md](references/tidy.md)：检查命令、搬移步骤、worktree 清理。除 `--init` 外都读。
+- [references/tidy.md](references/tidy.md)：运行检查、搬移步骤、worktree 清理。除 `--init` 外都读。
 
 ## 原则
 
@@ -33,19 +33,29 @@ argument-hint: "[目录] [--init | --check | --tidy | --worktrees]"
 
 1. 目标目录已有内容时先列出来；已有源码的改走 `--check`，不覆盖任何文件。
 2. 定形状：只有一个能独立发布的产物选**单项目**，前端嵌进后端一起发布也算；两个以上部分各自构建、各自部署才选**多子项目**。从需求能看出来就直接定，看不出来才问。
-3. 本机有 `agent-kit` 仓库时，用它的 `scripts/new-project.sh <目录>` 拷模板；没有就按 `layout.md` 手写最小的一套：`README.md`、`AGENTS.md`、`CLAUDE.md`、`.gitignore`、`docs/README.md`。没有界面的项目删掉模板里的界面规范和对应检查，并清理指向它们的链接。
+3. 本机有 `agent-kit` 仓库时，用它的 `scripts/new-project.sh <目录> --shape single|multi` 拷模板。没有就按 `layout.md` 手写最小的一套：`README.md`、`AGENTS.md`、`CLAUDE.md`、`.gitignore`、`docs/README.md`、`.repo-layout.json`，把本 Skill 的 `scripts/check-layout.py` 复制到项目的 `scripts/`，再加运行它的 `make check` 和 CI。没有界面的项目删掉模板里的界面规范和对应检查，并清理指向它们的链接。
 4. 只建现在用得上的目录，不放空目录占位。
-5. 填好占位，写上真实可运行的命令，没有的命令不写。
-6. 按 `--check` 查一遍再交付。`git init` 和首次提交先问我；不建远端仓库。
+5. 填好占位，写上真实可运行的命令，没有的命令不写。源码目录（多子项目是子项目目录）登记到 `.repo-layout.json` 的 `source`。
+6. 按 `--check` 查一遍再交付。脚本只看 Git 已跟踪或已暂存的文件：`git init` 和首次提交先问我，同意后先 `git add` 再运行；不同意就人工核对，并说明脚本没跑。不建远端仓库。
 
 ## 检查（`--check`）
 
-按 `tidy.md` 的命令取数，再对照规则判断。先给一句结论，再给表：
+先运行本 Skill 目录里的脚本（只读），目录写仓库根目录：
+
+```bash
+python3 <本 Skill 目录>/scripts/check-layout.py <目录>
+```
+
+- 退出码 0 没有错误（可以有提醒），1 有错误，2 用法不对、不是 Git 仓库根目录或 `.repo-layout.json` 无法解析。退出 2 时先说明原因，不当作通过。
+- 没有 `.repo-layout.json` 时，源码目录会被报成错误。`--check` 不写文件：在结果里给出建议的登记内容，并标明哪些错误登记后就会消失。
+- 项目里有 `scripts/check-layout.py` 副本时，用 `cmp` 和本 Skill 的原文比对；不同就提示我（可能是项目的旧副本，也可能是本机 Skill 旧了），不自动覆盖。
+
+脚本之外的部分由你判断：内容归属是否合理、引用影响、依赖方向，做法见 `tidy.md`。脚本的结果和你的判断合在一起，先给一句结论，再给表：
 
 | 级别 | 位置 | 问题 | 建议位置 | 受影响的引用 |
 | ---- | ---- | ---- | -------- | ------------ |
 
-- **必须改**：违反归处规则、有反向依赖、凭据或编译产物已入库。
+- **必须改**：脚本报的错误、违反归处规则、有反向依赖。
 - **建议改**：超过提醒线，且确实混了多个职责。只是数字超了、职责单一的，写明后放过。
 - 「受影响的引用」要全仓搜过再写，包括 CI、脚本、构建配置、测试和文档；没搜就写「未查」。
 - 发现已入库的凭据，只报位置和类型，不输出内容，并提醒我更换。
