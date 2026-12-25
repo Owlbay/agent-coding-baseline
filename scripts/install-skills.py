@@ -1,158 +1,210 @@
 #!/usr/bin/env python3
-"""把 skills/ 和 vendor/ 中的 skill、agent 安装到目标位置。分类只存在于仓库里，安装路径是扁平的。
+"""把 skills/<组>/<名称>/ 安装到本机的 Claude Code、Codex 和 agy。
 
 用法:
-  scripts/install-skills.py project <项目目录>   安装 scope=project 的上游（impeccable）：
-      skills/agents 拷到 <项目>/.claude/，上游 hooks 改写为项目路径后合并进 .claude/settings.json
-  scripts/install-skills.py list                   列出常用组合和全部 skill
-  scripts/install-skills.py user [名称 ...] [--all] [--dry-run]
-      安装 scope=user 的 skill 到 ~/.claude/skills/<name>。名称可以是组合或单个 skill；
-      不写名称时装默认组合，--all 装全部。同名目录会被替换，没选中的不动。
+  scripts/install-skills.py [组或 Skill 名称 ...] [--dry-run]   安装，不写名称时装全部
+  scripts/install-skills.py --check [组或 Skill 名称 ...]       只比对，不写任何文件；有问题时退出码为 1
+  scripts/install-skills.py --list                              列出全部 Skill
+
+内容复制到 ~/.claude/skills/<名称>。有 ~/.codex、~/.gemini 时，再建指向它的目录软链接。
+装 run 时一并装 ~/.claude/agents/builder.md。
+目标已存在且内容不同时，先移到 ~/.skill-backup-<时间>/，不直接删除。
 """
-import json
+import argparse
+import os
 import shutil
 import sys
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-MANIFEST = json.loads((ROOT / "skills.json").read_text())
+HOME = Path.home().absolute()
+CLAUDE_SKILLS = HOME / ".claude" / "skills"
+# 工具目录 → 它读取 Skill 的位置
+LINK_DIRS = {
+    HOME / ".codex": HOME / ".codex" / "skills",
+    HOME / ".gemini": HOME / ".gemini" / "config" / "skills",
+}
+IGNORED = ".DS_Store"
+
+# 以前装过、现在已合并或不再收录的名称，--check 用来提示
+OLD_SKILLS = """
+better-colors better-layout better-typography better-ui better-writing explain-interface
+better-accessibility better-interface interface-review break variant impeccable
+web-design-guidelines emil-design-eng animate animate-expo animation-performance
+animation-vocabulary find-animation-opportunities remove-animations improve-animations
+review-animations apple-design mobile-native break-ui prototype pick-ui-library ask-sonner
+unslop shadcn migrate-radix-to-base
+""".split()
 
 
-def skills_of(up):
-    items = up.get("skills", [])
-    if not items or not all(isinstance(s, dict) and s.get("name") and s.get("category") for s in items):
-        sys.exit(f"{up['id']}: 每个 skill 都要有 name 和 category")
-    return items
+def discover():
+    """返回 {组: {名称: 目录}}。目录就是清单。"""
+    groups, seen = {}, {}
+    for entry in sorted((ROOT / "skills").glob("*/*/SKILL.md")):
+        skill = entry.parent
+        if skill.name in seen:
+            sys.exit(f"Skill 重名: {seen[skill.name]} 与 {skill}")
+        seen[skill.name] = skill
+        groups.setdefault(skill.parent.name, {})[skill.name] = skill
+    for name in sorted(groups.keys() & seen.keys()):
+        sys.exit(f"组名与 Skill 重名: {name}（{seen[name]}）")
+    if not seen:
+        sys.exit(f"没有找到 Skill: {ROOT / 'skills'}")
+    return groups
 
 
-def vendor_root(up, category: str) -> Path:
-    return ROOT / "vendor" / category / up["id"]
-
-
-def copy_dir(src: Path, dst: Path, dry: bool):
-    if not src.is_dir():
-        sys.exit(f"缺少 {src}")
-    print(f"{'将安装' if dry else '安装'}: {dst}")
-    if dry:
-        return
-    if dst.exists():
-        shutil.rmtree(dst)
-    shutil.copytree(src, dst)
-
-
-def install(up, base: Path, dry: bool, only=None):
-    roots = []
-    for skill in skills_of(up):
-        if only is not None and skill["name"] not in only:
-            continue
-        root = vendor_root(up, skill["category"])
-        if root not in roots:
-            roots.append(root)
-        copy_dir(root / "skills" / skill["name"], base / "skills" / skill["name"], dry)
-    for root in roots:
-        agents = root / "agents"
-        if not agents.is_dir():
-            continue
-        for f in sorted(agents.glob("*.md")):
-            print(f"{'将安装' if dry else '安装'}: {base / 'agents' / f.name}")
-            if not dry:
-                (base / "agents").mkdir(parents=True, exist_ok=True)
-                shutil.copy2(f, base / "agents" / f.name)
-
-
-def install_own(base: Path, dry: bool, only=None):
-    for skill in MANIFEST.get("own", []):
-        if only is None or skill["name"] in only:
-            copy_dir(ROOT / "skills" / skill["name"], base / "skills" / skill["name"], dry)
-
-
-def merge_hooks(up, claude_dir: Path):
-    seen = set()
-    for skill in skills_of(up):
-        root = vendor_root(up, skill["category"])
-        if root in seen:
-            continue
-        seen.add(root)
-        hooks_file = root / "hooks" / "hooks.json"
-        if not hooks_file.exists():
-            continue
-        raw = hooks_file.read_text()
-        text = raw.replace("${CLAUDE_PLUGIN_ROOT}", "${CLAUDE_PROJECT_DIR}/.claude")
-        upstream = json.loads(text)["hooks"]
-        names = [s["name"] for s in skills_of(up) if vendor_root(up, s["category"]) == root]
-        marker_name = next((n for n in names if f"/skills/{n}/" in raw), names[0])
-        marker = f"/skills/{marker_name}/"
-        settings_path = claude_dir / "settings.json"
-        settings = json.loads(settings_path.read_text()) if settings_path.exists() else {}
-        hooks = settings.setdefault("hooks", {})
-        for event, groups in upstream.items():
-            kept = [g for g in hooks.get(event, []) if not any(marker in h.get("command", "") for h in g.get("hooks", []))]
-            hooks[event] = kept + groups
-        settings_path.write_text(json.dumps(settings, indent=2, ensure_ascii=False) + "\n")
-        print(f"合并 hooks: {settings_path}")
-
-
-def select(names, everything: bool):
-    """把组合名和 skill 名展开成要安装的 skill；None 表示全部。"""
-    sets = {s["id"]: s for s in MANIFEST.get("sets", [])}
-    if everything:
-        if names:
-            sys.exit("--all 不能和名称一起用")
-        return None
-    names = names or [s["id"] for s in sets.values() if s.get("default")]
-    available = {s["name"] for up in MANIFEST["upstreams"] if up["scope"] == "user" for s in skills_of(up)}
-    available |= {s["name"] for s in MANIFEST.get("own", [])}
-    chosen = set()
+def select(groups, names):
+    everything = {name: path for skills in groups.values() for name, path in skills.items()}
+    if not names:
+        return everything
+    chosen, unknown = {}, []
     for name in names:
-        if name in sets:
-            chosen.update(sets[name]["skills"])
-        elif name in available:
-            chosen.add(name)
+        if name in groups:
+            chosen.update(groups[name])
+        elif name in everything:
+            chosen[name] = everything[name]
         else:
-            sys.exit(f"没有可装到用户级的组合或 skill：{name}（用 list 查看）")
+            unknown.append(name)
+    if unknown:
+        sys.exit(f"没有这个组或 Skill: {'、'.join(unknown)}（用 --list 查看）")
     return chosen
 
 
-def show_list():
-    print("组合：")
-    for s in MANIFEST.get("sets", []):
-        print(f"  {s['id']}（{s['title']}{'，默认' if s.get('default') else ''}）: {', '.join(s['skills'])}")
-    for scope, title in (("user", "用户级 skill"), ("project", "项目级 skill（用 project 安装）")):
-        print(f"{title}：")
-        if scope == "user":
-            print(f"  自己写的: {', '.join(s['name'] for s in MANIFEST.get('own', []))}")
-        for up in MANIFEST["upstreams"]:
-            if up["scope"] == scope:
-                print(f"  {up['id']}: {', '.join(s['name'] for s in skills_of(up))}")
+def plan(chosen):
+    """返回要保证的结果 [(方式, 来源, 目标)]，安装和 --check 共用。"""
+    steps = []
+    link_dirs = [
+        skills_dir for tool, skills_dir in LINK_DIRS.items()
+        # 整个 skills 目录已经链到同一处时不用再建，否则会把刚装的内容换成指向自己的链接
+        if tool.is_dir() and os.path.realpath(skills_dir) != os.path.realpath(CLAUDE_SKILLS)
+    ]
+    for name, source in chosen.items():
+        steps.append(("copy", source, CLAUDE_SKILLS / name))
+        steps += [("link", CLAUDE_SKILLS / name, d / name) for d in link_dirs]
+    if "run" in chosen:
+        builder = ROOT / "agents" / "builder.md"
+        if not builder.is_file():
+            sys.exit(f"run 需要的子代理不存在: {builder}")
+        steps.append(("copy", builder, HOME / ".claude" / "agents" / "builder.md"))
+    return steps
+
+
+def files_in(directory):
+    """{相对路径: 内容}；软链接记它的指向。"""
+    found = {}
+    for path in directory.rglob("*"):
+        if path.name == IGNORED:
+            continue
+        if path.is_symlink():
+            found[path.relative_to(directory)] = os.readlink(path)
+        elif path.is_file():
+            found[path.relative_to(directory)] = path.read_bytes()
+    return found
+
+
+def problem(kind, source, target):
+    """目标与预期不符时返回原因，相符返回 None。"""
+    if not os.path.lexists(target):
+        return "缺少"
+    if kind == "link":
+        ok = target.is_symlink() and os.readlink(target) == str(source)
+        return None if ok else "软链接不对"
+    if target.is_symlink():
+        return "应为实体，现在是软链接"
+    if source.is_file():
+        same = target.is_file() and target.read_bytes() == source.read_bytes()
+    else:
+        same = target.is_dir() and files_in(target) == files_in(source)
+    return None if same else "内容不同"
+
+
+def new_backup_dir():
+    base = HOME / f".skill-backup-{time.strftime('%Y%m%d-%H%M%S')}"
+    candidate, number = base, 2
+    while os.path.lexists(candidate):
+        candidate, number = Path(f"{base}-{number}"), number + 1
+    return candidate
+
+
+def install(steps, dry_run):
+    todo = [(step, problem(*step)) for step in steps]
+    todo = [(step, reason) for step, reason in todo if reason]
+    if not todo:
+        print("都已是最新，没有改动")
+        return
+    backup = new_backup_dir()
+    moved = 0
+    prefix = "将" if dry_run else ""
+    for (kind, source, target), _ in todo:
+        if os.path.lexists(target):
+            kept = backup / target.relative_to(HOME)
+            was = f"（原软链接指向 {os.readlink(target)}）" if target.is_symlink() else ""
+            if not dry_run:
+                kept.parent.mkdir(parents=True, exist_ok=True)
+                shutil.move(target, kept)
+            print(f"{prefix}移走: {target} → {kept}{was}")
+            moved += 1
+        if not dry_run:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            if kind == "link":
+                target.symlink_to(source)
+            elif source.is_file():
+                shutil.copy2(source, target)
+            else:
+                shutil.copytree(source, target, symlinks=True, ignore=shutil.ignore_patterns(IGNORED))
+        print(f"{prefix}{'链接' if kind == 'link' else '安装'}: {target}")
+    if moved:
+        print(f"{prefix}移走 {moved} 项，在 {backup}")
+
+
+def check(steps):
+    bad = [(reason, target) for step in steps for reason, target in [(problem(*step), step[2])] if reason]
+    for reason, target in bad:
+        print(f"{reason}: {target}")
+
+    # 以下只提示，不影响退出码
+    agents = ROOT / "conventions" / "AGENTS.md"
+    local = HOME / ".codex" / "AGENTS.md"
+    if agents.is_file() and (HOME / ".codex").is_dir():
+        if not local.is_file():
+            print(f"提示: 没有 {local}，全局约定需要手动复制")
+        elif local.read_bytes() != agents.read_bytes():
+            print(f"提示: {local} 与仓库的 conventions/AGENTS.md 不同")
+    for directory in [CLAUDE_SKILLS, *LINK_DIRS.values()]:
+        for name in OLD_SKILLS:
+            if os.path.lexists(directory / name):
+                print(f"提示: 旧 Skill 仍在本机，不需要可自行删除: {directory / name}")
+
+    if bad:
+        print(f"{len(bad)} 处与仓库不一致，重新安装可修正")
+        return 1
+    print("与仓库一致")
+    return 0
 
 
 def main():
-    args = sys.argv[1:]
-    if args == ["list"]:
-        return show_list()
-    if not args or args[0] not in ("project", "user"):
-        sys.exit(__doc__)
-    scope = args[0]
-    dry = "--dry-run" in args
-    only = None
-    if scope == "project":
-        if len(args) < 2:
-            sys.exit(__doc__)
-        base = Path(args[1]).expanduser().resolve() / ".claude"
-    else:
-        flags = [a for a in args[1:] if a.startswith("-")]
-        if set(flags) - {"--all", "--dry-run"}:
-            sys.exit(__doc__)
-        only = select([a for a in args[1:] if not a.startswith("-")], "--all" in flags)
-        base = Path.home() / ".claude"
-        install_own(base, dry, only)
-    for up in MANIFEST["upstreams"]:
-        if up["scope"] != scope:
-            continue
-        install(up, base, dry, only)
-        if scope == "project" and not dry:
-            merge_hooks(up, base)
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("names", nargs="*", metavar="名称", help="组或 Skill 名称，不写时是全部")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--dry-run", action="store_true", help="只显示将做什么")
+    mode.add_argument("--check", action="store_true", help="只比对本机与仓库")
+    mode.add_argument("--list", action="store_true", help="列出全部 Skill")
+    args = parser.parse_intermixed_args()
+
+    groups = discover()
+    if args.list:
+        if args.names:
+            parser.error("--list 不接受名称")
+        for group, skills in groups.items():
+            print(f"{group}: {'  '.join(skills)}")
+        return 0
+    steps = plan(select(groups, args.names))
+    if args.check:
+        return check(steps)
+    install(steps, args.dry_run)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
