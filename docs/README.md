@@ -1,31 +1,46 @@
-# 文档索引
+# 维护说明
 
-基准仓库自己的文档。这里的内容不进 `project/` 模板，也不会被 `new-project.sh` 拷进新项目。
+目录就是清单，没有另外的登记文件。
 
-| 目录 | 内容 |
+| 路径 | 内容 |
 | --- | --- |
-| `references/` | 外部资料的约定摘要。主题目录用和 `vendor/` 相同的分类 id。一篇来源一份文件。写清来源和许可证，不复制上游源码。要安装的 skill 仍走 `vendor/`。 |
+| `skills/<组>/<名称>/` | Skill 原文 |
+| `agents/builder.md` | `run` 用的子代理 |
+| `conventions/AGENTS.md` | 全局约定 |
+| `project/` | 新项目模板；只放能随项目共享的约定 |
+| `scripts/` | 安装、新建项目、自检 |
 
-分类 id：`interface-design`（界面设计）、`motion`（动效）、`mobile`（移动端）、`accessibility`（可访问性）、`review`（评审与压测）、`prototyping`（原型与变体）、`frontend-libraries`（前端库）、`language`（语言与工程）。目前有资料摘要的是界面设计。
+## 加或改一个 Skill
 
-| 主题 | 放什么 |
-| --- | --- |
-| `references/interface-design/` | 界面设计方面的外部约定，例如尺寸图 |
+1. 在 `skills/<组>/<名称>/SKILL.md` 开头写 `name`（与目录名相同）和 `description`（写明什么时候用、什么时候改用别的）。名称全局唯一，也不能与组名相同。
+2. `SKILL.md` 只放每次都用得上的规则，细节放 `references/`。链接不指到自己目录之外；提到别的 Skill 只写名称。
+3. 新增、改名、删除时同步更新根目录 [README](../README.md) 的列表和数量。改名或删除时，把旧名称加进 `scripts/install-skills.py` 的 `OLD_SKILLS`。
+4. 行数上限和必须带署名的名单在 `scripts/check.sh` 开头（`LIMITS`、`NEED_NOTICE`）。
+5. 运行自检，最后一行应是「检查通过」。只查一个时带上目录：
 
-| 文档 | 内容 |
-| --- | --- |
-| [SKILLS.md](SKILLS.md) | 每个 skill 的用途和安装范围，按分类排列。手工维护 |
-| [UPSTREAMS.md](UPSTREAMS.md) | 上游仓库、作者、许可证、收录 skill 与分类、安装范围、锁定提交、未收录项。由 `scripts/render-upstreams.py` 生成 |
-| [references/interface-design/dimensional-drawing.md](references/interface-design/dimensional-drawing.md) | 组件尺寸图：只画结构、代号与公式、不发明数值 |
+```bash
+scripts/check.sh
+scripts/check.sh skills/quality/verify
+```
 
-新增一份资料时：放到对应分类目录（没有目录就按上表的 id 新建），在上表登记，在根目录 `THIRD_PARTY_NOTICES.md` 记下许可证，并在 `skills.json` 的 `references` 里补一条后重新生成 [UPSTREAMS.md](UPSTREAMS.md)。
+## 装到本机
 
-## 维护
+仓库是原文，不要直接改 `~/.claude/skills` 里装出来的副本。改完重新安装并核对：
 
-- 提交前跑 `scripts/check.sh`。
-- 自己写的 skill 放 `skills/<name>/`，在 `skills.json` 的 `own` 登记，更新 `SKILLS.md`。改完重新运行安装命令才生效。
-- `vendor/` 只由 `scripts/sync-upstream.py` 写入，`--check` 只看有没有更新。
-- 新增第三方 skill：在 `skills.json` 写明分类和路径，同步后跑 `scripts/render-upstreams.py`，再更新 `SKILLS.md` 和根目录的 `THIRD_PARTY_NOTICES.md`。不收录的路径写进该上游的 `excluded`。
-- 常用组合在 `skills.json` 的 `sets` 里改，同时更新根目录 README 的表。
-- 每周一 01:00 UTC，`.github/workflows/upstream-update.yml` 有变化时开或更新 `upstream-sync` 上的同一个 PR，新 skill 只在 PR 里提示。
-- 个人偏好和命令不放本仓库；`project/` 只放能随项目共享的约定。项目里的 `.claude/skills/`、`.claude/agents/` 不入库，需要时重装。
+```bash
+scripts/install-skills.py
+scripts/install-skills.py --check
+```
+
+本机被覆盖的旧内容在 `~/.skill-backup-<时间>/`。改过 `conventions/AGENTS.md` 时，按 [README](../README.md) 的命令手动复制。
+
+## 署名
+
+改写第三方内容的 Skill：
+
+- 自带 `NOTICE.md`，写明来源、作者、取用的提交、许可证和「已改写」，让单独复制这个 Skill 时署名不丢。
+- MIT：保留版权声明和许可证全文。CC BY 4.0：写明作者、来源链接、许可证链接，并注明已修改。
+- 在 `scripts/check.sh` 的 `NEED_NOTICE` 里加上名称。
+- 更新根目录 [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) 的汇总。
+
+上游不再自动同步。仓库是公开的：不放凭据、个人信息、内部地址和其他私有项目的名称。
