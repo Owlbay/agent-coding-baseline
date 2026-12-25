@@ -4,7 +4,10 @@
 用法:
   scripts/install-skills.py project <项目目录>   安装 scope=project 的上游（impeccable）：
       skills/agents 拷到 <项目>/.claude/，上游 hooks 改写为项目路径后合并进 .claude/settings.json
-  scripts/install-skills.py user [--dry-run]       安装 scope=user 的上游到 ~/.claude/skills/<name>
+  scripts/install-skills.py list                   列出常用组合和全部 skill
+  scripts/install-skills.py user [名称 ...] [--all] [--dry-run]
+      安装 scope=user 的 skill 到 ~/.claude/skills/<name>。名称可以是组合或单个 skill；
+      不写名称时装默认组合，--all 装全部。同名目录会被替换，没选中的不动。
 """
 import json
 import shutil
@@ -37,9 +40,11 @@ def copy_dir(src: Path, dst: Path, dry: bool):
     shutil.copytree(src, dst)
 
 
-def install(up, base: Path, dry: bool):
+def install(up, base: Path, dry: bool, only=None):
     roots = []
     for skill in skills_of(up):
+        if only is not None and skill["name"] not in only:
+            continue
         root = vendor_root(up, skill["category"])
         if root not in roots:
             roots.append(root)
@@ -81,22 +86,60 @@ def merge_hooks(up, claude_dir: Path):
         print(f"合并 hooks: {settings_path}")
 
 
+def select(names, everything: bool):
+    """把组合名和 skill 名展开成要安装的 skill；None 表示全部。"""
+    sets = {s["id"]: s for s in MANIFEST.get("sets", [])}
+    if everything:
+        if names:
+            sys.exit("--all 不能和名称一起用")
+        return None
+    names = names or [s["id"] for s in sets.values() if s.get("default")]
+    available = {s["name"] for up in MANIFEST["upstreams"] if up["scope"] == "user" for s in skills_of(up)}
+    chosen = set()
+    for name in names:
+        if name in sets:
+            chosen.update(sets[name]["skills"])
+        elif name in available:
+            chosen.add(name)
+        else:
+            sys.exit(f"没有可装到用户级的组合或 skill：{name}（用 list 查看）")
+    return chosen
+
+
+def show_list():
+    print("组合：")
+    for s in MANIFEST.get("sets", []):
+        print(f"  {s['id']}（{s['title']}{'，默认' if s.get('default') else ''}）: {', '.join(s['skills'])}")
+    for scope, title in (("user", "用户级 skill"), ("project", "项目级 skill（用 project 安装）")):
+        print(f"{title}：")
+        for up in MANIFEST["upstreams"]:
+            if up["scope"] == scope:
+                print(f"  {up['id']}: {', '.join(s['name'] for s in skills_of(up))}")
+
+
 def main():
     args = sys.argv[1:]
+    if args == ["list"]:
+        return show_list()
     if not args or args[0] not in ("project", "user"):
         sys.exit(__doc__)
     scope = args[0]
     dry = "--dry-run" in args
+    only = None
     if scope == "project":
         if len(args) < 2:
             sys.exit(__doc__)
         base = Path(args[1]).expanduser().resolve() / ".claude"
     else:
+        flags = [a for a in args[1:] if a.startswith("-")]
+        if set(flags) - {"--all", "--dry-run"}:
+            sys.exit(__doc__)
+        only = select([a for a in args[1:] if not a.startswith("-")], "--all" in flags)
         base = Path.home() / ".claude"
     for up in MANIFEST["upstreams"]:
         if up["scope"] != scope:
             continue
-        install(up, base, dry)
+        install(up, base, dry, only)
         if scope == "project" and not dry:
             merge_hooks(up, base)
 
