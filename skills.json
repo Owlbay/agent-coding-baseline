@@ -232,12 +232,5 @@
       "doc": "docs/references/interface-design/dimensional-drawing.md",
       "summary": "组件尺寸图的可复用约定。不复制上游源码，不经 scripts/sync-upstream.py 安装，也不锁定提交。"
     }
-  ],
-  "own": [
-    {
-      "name": "commit",
-      "path": "user/claude/commands/commit.md",
-      "target": "~/.claude/commands/commit.md"
-    }
   ]
 }

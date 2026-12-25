@@ -1,16 +1,14 @@
 # agent-coding-baseline
 
-Agent 编程（Claude Code / Codex）的个人基准仓库：统一个人偏好、commit 规范、项目模板和常用第三方 skill，让每个新项目从同一套规范起步。
+Agent 编程（Claude Code / Codex）的个人基准仓库：统一项目模板、界面规范和常用第三方 skill，让每个新项目从同一套规范起步。
 
 ## 收录内容
 
 | 内容 | 来源 | 安装位置 |
 | --- | --- | --- |
-| 个人偏好 | `user/claude/CLAUDE.md`、`user/codex/AGENTS.md` | `~/.claude/`、`~/.codex/` |
 | UI 视觉体系：Owlbay Quiet / Owlbay Terminal 两套风格与 token 模板 | `project/docs/design/visual.md`、`quiet.*`、`terminal.*` | 新项目 `docs/design/` |
 | UI 间距层级规范 | `project/docs/design/spacing.md` | 新项目 `docs/design/` |
 | 设计约束检查 | `project/scripts/check-design.mjs` | 新项目 `scripts/` |
-| commit 规范（`/commit`） | `user/claude/commands/commit.md` | `~/.claude/commands/` |
 | 组件尺寸图约定（摘要，不含上游源码） | [enesozturk/dimensional-drawing](https://github.com/enesozturk/dimensional-drawing)（MIT） | 不安装；见 [`docs/references/interface-design/dimensional-drawing.md`](docs/references/interface-design/dimensional-drawing.md) |
 
 第三方 skill 按功能放在 `vendor/<category>/<upstream-id>/`。每个 skill 只进一个分类。作者、许可证、未收录路径在 `skills.json`，锁定的提交在 `skills.lock.json`，可读的汇总在 [`docs/UPSTREAMS.md`](docs/UPSTREAMS.md)。许可证文件跟在对应的上游目录里。
@@ -105,7 +103,6 @@ Agent 编程（Claude Code / Codex）的个人基准仓库：统一个人偏好�
 
 ```text
 agent-coding-baseline/
-├── user/                    # 个人级配置（自己维护）
 ├── project/                 # 新项目模板：AGENTS.md、CLAUDE.md、.claude/、docs/、编辑器与 git 配置
 ├── docs/                    # 基准仓库文档，不进项目模板
 │   ├── README.md            # 子目录索引：各目录放什么、新资料登记在哪
@@ -148,8 +145,7 @@ agent-coding-baseline/
     ├── upstream-pr.py       # 有变化时开或更新同一个上游 PR
     ├── install-skills.py    # user：装到 ~/.claude/skills/<name>；project <目录>：装 skill/agents 并合并 hooks
     ├── new-project.sh       # 拷模板到目标目录（不覆盖已有文件）；--skills 顺带装项目级 skill
-    ├── sync-user.sh         # user/ ↔ 本机：默认看差异，--apply 写入（自动 .bak），--pull 拉回
-    └── check.sh             # 语法、JSON、vendor 与清单一致性、本机配置漂移
+    └── check.sh             # 语法、JSON、vendor 与清单一致性
 ```
 
 同一上游跨多个分类时，每个分类目录里都有一份该上游的许可证文件。
@@ -168,12 +164,6 @@ scripts/new-project.sh ~/Projects/xxx/my-app --skills
 scripts/install-skills.py user
 ```
 
-本机改了 `/commit` 或个人偏好后拉回仓库：
-
-```bash
-scripts/sync-user.sh --pull
-```
-
 手动检查上游是否有更新：
 
 ```bash
@@ -182,7 +172,7 @@ scripts/sync-upstream.py --check
 
 ## 约定
 
-- 个人语言、工作偏好、模型参数只放 `user/`；`project/` 只放能随项目共享的约定。`project/docs/design/` 是新项目模板里的界面风格，路径保持 `docs/design/`，不跟着 skill 分类改名。
+- 个人偏好和命令不放本仓库；`project/` 只放能随项目共享的约定。`project/docs/design/` 是新项目模板里的界面风格，路径保持 `docs/design/`，不跟着 skill 分类改名。
 - `vendor/` 只由同步脚本写入。每个 skill 在 `skills.json` 里有一个 `category`，同步到 `vendor/<category>/<upstream-id>/skills/<name>/`。新增上游时同时更新 `skills.json`、`docs/UPSTREAMS.md`（跑 `scripts/render-upstreams.py`）和 `THIRD_PARTY_NOTICES.md`。明确不收录的路径写在该上游的 `excluded`。
 - 每周一 01:00 UTC，`.github/workflows/upstream-update.yml` 拉取上游。有变化就开或更新 `upstream-sync` 上的同一个 PR，不自动合并。新 skill 只在 PR 里提示。
 - 用户级 skill 安装到 `~/.claude/skills/<name>/`，项目级 skill 安装到目标项目的 `.claude/`。安装路径不带分类名。

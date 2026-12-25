@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 基准仓库自检：脚本语法、JSON 合法性、vendor/ 与清单一致；本机运行时额外报告 user/ 配置漂移。
+# 基准仓库自检：脚本语法、JSON 合法性、vendor/ 与清单一致。
 set -euo pipefail
 export PYTHONDONTWRITEBYTECODE=1
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -123,14 +123,6 @@ PY
 
 python3 scripts/render-upstreams.py --check || status=1
 python3 scripts/upstream-pr.py --self-test || status=1
-
-if [ -z "${CI:-}" ] && [ -d "$HOME/.claude" ]; then
-  drift=$(scripts/sync-user.sh)
-  if [ -n "$drift" ]; then
-    echo "user/ 与本机配置不一致（scripts/sync-user.sh 查看，--pull 或 --apply 处理）:"
-    echo "$drift" | grep -E '^(==|新增)' || true
-  fi
-fi
 
 [ $status -eq 0 ] && echo "检查通过"
 exit $status
