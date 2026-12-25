@@ -7,6 +7,9 @@ target/
 coverage/
 *.tsbuildinfo
 
+# 只留在本机的资料
+.private/
+
 # 环境与凭据
 .env
 .env.*

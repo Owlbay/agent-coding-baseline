@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 自检：脚本语法、JSON、每个 Skill 的内容、目录检查脚本的用例、本仓库的目录，以及在临时 HOME 里试装。
+# 自检：脚本语法、JSON、每个 Skill 的内容、目录检查脚本的用例、新建项目、本仓库的目录，以及在临时 HOME 里试装。
 # 用法: scripts/check.sh                        检查全部
 #       scripts/check.sh skills/<组>/<名称>     只检查并试装这一个 Skill
 set -euo pipefail
@@ -282,6 +282,58 @@ def try_layout():
         judge("目录不存在", layout(repo / "gone", env), None, 2)
 
 
+def try_new_project():
+    """两种形状各新建一个项目并运行 make check；参数错误不写文件，已有文件不被覆盖。"""
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("GIT_", "MAKE"))}
+
+    def run(*command):
+        return subprocess.run([str(part) for part in command], env=env, stdout=subprocess.PIPE,
+                              stderr=subprocess.STDOUT, text=True, encoding="utf-8")
+
+    def new(*args):
+        return run(ROOT / "scripts" / "new-project.sh", *args)
+
+    def expect(ok, what, result):
+        if not ok:
+            bad.append(f"新建项目不对，{what}（退出码 {result.returncode}）:\n{result.stdout.rstrip()}")
+        return ok
+
+    def contents(folder):
+        return {str(p.relative_to(folder)): p.read_bytes() for p in folder.rglob("*") if p.is_file()}
+
+    with tempfile.TemporaryDirectory() as tmp:
+        refused = Path(tmp) / "不该生成"
+        for args in (["--shape", "mono"], ["--shape"], ["--unknown"], ["另一个目录"]):
+            result = new(refused, *args)
+            expect(result.returncode == 2 and not refused.exists(), f"{args} 应退出 2 且不写文件", result)
+
+        for shape, options in (("single", []), ("multi", ["--shape", "multi"])):
+            project = Path(tmp) / f"新 项目 {shape}"
+            result = new(project, *options)
+            if not expect(result.returncode == 0, f"{shape} 新建", result):
+                continue
+            config = json.loads((project / ".repo-layout.json").read_text(encoding="utf-8"))
+            expect(config == {"shape": shape, "source": [], "exceptions": []}, f"{shape} 的登记文件", result)
+            copied = (project / "scripts" / "check-layout.py").read_bytes()
+            expect(copied == (LAYOUT / "scripts" / "check-layout.py").read_bytes(), "检查脚本应与原文一致", result)
+            run("git", "init", "-q", project)
+            run("git", "-C", project, "add", "-A")
+            result = run("make", "-C", project, "check")
+            expect(result.returncode == 0 and "合计: 0 个错误，0 个提醒" in result.stdout, f"{shape} 的 make check", result)
+
+        project = Path(tmp) / "已有内容"
+        mine = ["README.md", "Makefile", ".repo-layout.json", "scripts/check-layout.py"]
+        for name in mine:
+            (project / name).parent.mkdir(parents=True, exist_ok=True)
+            (project / name).write_text("原有内容\n", encoding="utf-8")
+        result = new(project, "--shape", "multi")
+        after = contents(project)
+        expect(result.returncode == 0 and all(after[name] == "原有内容\n".encode() for name in mine),
+               "已有文件不应被覆盖", result)
+        result = new(project)
+        expect(result.returncode == 0 and contents(project) == after, "重复运行不应有改动", result)
+
+
 def check_own_layout():
     if not (ROOT / ".git").exists():
         print("不是 Git 仓库（如源码压缩包），跳过本仓库的目录检查")
@@ -315,6 +367,7 @@ for root in targets:
     check_skill(root)
 if LAYOUT in targets:
     try_layout()
+    try_new_project()
 if only is None:
     check_own_layout()
 if not bad:  # 内容有问题时先修内容，试装的报错只会重复
